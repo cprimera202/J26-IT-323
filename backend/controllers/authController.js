@@ -386,7 +386,8 @@ exports.createStaff = async (req, res) => {
         "Ophthalmology",
         "Vitreoretinal Unit",
         "Medical Retina",
-        "Retinal Imaging Unit"
+        "Retinal Imaging Unit",
+        "Biochemistry"
       ].includes(department)
     ) {
       return res.status(400).json({ message: "Please select a valid department" });

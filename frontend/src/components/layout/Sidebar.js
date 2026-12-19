@@ -15,17 +15,7 @@ const menus = {
     { label: "Settings", href: "/admin/settings", icon: "wrench" },
   ],
 
-  DOCTOR: [
-    { label: "Dashboard", href: "/doctor/dashboard", icon: "dashboard" },
-    { label: "Patient Details", href: "/doctor/patient-details", icon: "users" },
-    { label: "Test Requests", href: "/doctor/test-requests", icon: "assignment" },
-    { label: "Medical History", href: "/doctor/medical-history", icon: "history" },
-    { label: "Medical Reports", href: "/doctor/medical-reports", icon: "reports" },
-    { label: "Image Analysis", href: "/doctor/image-analysis", icon: "eye" },
-     { label: "Prescriptions", href: "/doctor/prescriptions", icon: "pill" },
-    { label: "Notifications", href: "/doctor/notifications", icon: "bell" },
-    { label: "My Profile", href: "/doctor/profile", icon: "user" },
-  ],
+ 
 
   TECHNICIAN: [
     { label: "Dashboard", href: "/technician/dashboard", icon: "dashboard" },
@@ -65,7 +55,8 @@ const iconPaths = {
   pill: "M10.5 20.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a5.5 5.5 0 0 1 7.8 7.8l-8.5 8.5z M8.5 8.5l7 7",
   wrench: "M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18a2.12 2.12 0 0 0 3 3l5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z",
   calendar: "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z",
-};
+  activity: "M22 12h-4l-3 9L9 3l-3 9H2",
+scan: "M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2 M7 12h10 M12 7v10",};
 
 function MenuIcon({ name }) {
   return (
@@ -103,11 +94,34 @@ export default function Sidebar({
   const logout = auth?.logout;
 
   const role = user?.role?.toUpperCase();
-  const menuItems = menus[role] || [];
   const patientId =
     role === "DOCTOR"
-      ? pathname?.match(/^\/doctor\/patients\/([^/]+)\/?$/)?.[1]
+      ? pathname?.match(/^\/doctor\/patients\/([^/]+)(?:\/|$)/)?.[1]
       : null;
+  const [expandedMenus, setExpandedMenus] = useState({});
+  const patientRequestsHref = patientId
+    ? `/doctor/patients/${patientId}/test-requests`
+    : "";
+  const menuItems = role === "DOCTOR" && patientId
+    ? [
+         { label: "Dashboard", href: `/doctor/patients/${patientId}/dashboard`, icon: "dashboard" },
+        { label: "Patient Details", href: `/doctor/patients/${patientId}`, icon: "users" },
+        { label: "Laboratory Investigations", href: `/doctor/patients/${patientId}/laboratory-investigations`,   icon: "flask"},
+        { label: "Ophthalmic Examinations", href: `/doctor/patients/${patientId}/ophthalmic-examinations`,   icon: "eye" },
+      
+        { label :"Other Clinical Investigations", href: `/doctor/patients/${patientId}/other`, icon: "activity" },
+          {
+            label: "Imaging Investigations",
+          href: patientRequestsHref,
+          icon: "scan",
+          children: [
+            { label: "OCT", href: `${patientRequestsHref}/oct` },
+            { label: "OCTA", href: `${patientRequestsHref}/octa` },
+            { label: "Fundus", href: `${patientRequestsHref}/fundus` }
+          ]
+        }
+      ]
+    : menus[role] || [];
 
   useEffect(() => {
     if (!patientId) {
@@ -329,34 +343,82 @@ export default function Sidebar({
                 pathname === item.href ||
                 (item.href !== `/${role?.toLowerCase()}/dashboard` &&
                   pathname.startsWith(`${item.href}/`));
+              const childActive = item.children?.some(
+                (child) => pathname === child.href
+              );
+              const expanded = item.children
+                ? expandedMenus[item.href] ?? childActive
+                : false;
 
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  title={collapsed ? item.label : ""}
-                  className={`
-                    group flex items-center gap-3 rounded-xl px-3 py-3
-                    text-sm font-medium transition-all
-                    ${
-                      active
-                        ? "bg-[#0F52BA] text-white shadow-md shadow-[#0F52BA]/25"
-                        : "text-[#4A607A] hover:bg-[#EBF3FC] hover:text-[#0F52BA]"
-                    }
-                    ${collapsed ? "justify-center" : ""}
-                  `}
-                >
-                  <MenuIcon name={item.icon} />
-
-                  {!collapsed && (
-                    <span className="truncate">{item.label}</span>
+                <div key={item.href}>
+                  <div className="flex items-center">
+                    <Link
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      title={collapsed ? item.label : ""}
+                      className={`
+                        group flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-3
+                        text-sm font-medium transition-all
+                        ${
+                          active
+                            ? "bg-[#0F52BA] text-white shadow-md shadow-[#0F52BA]/25"
+                            : "text-[#4A607A] hover:bg-[#EBF3FC] hover:text-[#0F52BA]"
+                        }
+                        ${collapsed ? "justify-center" : ""}
+                      `}
+                    >
+                      <MenuIcon name={item.icon} />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </Link>
+                    {item.children && !collapsed && (
+                      <button
+                        type="button"
+                        aria-label={`${expanded ? "Collapse" : "Expand"} ${item.label}`}
+                        aria-expanded={Boolean(expanded)}
+                        onClick={() =>
+                          setExpandedMenus((current) => ({
+                            ...current,
+                            [item.href]: !expanded
+                          }))
+                        }
+                        className="rounded-lg p-2 text-[#4A607A] hover:bg-[#EBF3FC] hover:text-[#0F52BA]"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          aria-hidden="true"
+                        >
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                  {item.children && expanded && !collapsed && (
+                    <div className="ml-8 mt-1 space-y-1 border-l border-[#D5E2F0] pl-3">
+                      {item.children.map((child) => {
+                        const childIsActive = pathname === child.href;
+                        return (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            onClick={() => setMobileOpen(false)}
+                            className={`block rounded-lg px-3 py-2 text-sm transition ${
+                              childIsActive
+                                ? "bg-[#EBF3FC] font-semibold text-[#0F52BA]"
+                                : "text-[#4A607A] hover:bg-[#EBF3FC] hover:text-[#0F52BA]"
+                            }`}
+                          >
+                            {child.label}
+                          </Link>
+                        );
+                      })}
+                    </div>
                   )}
-
-                  {active && !collapsed && (
-                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white" />
-                  )}
-                </Link>
+                </div>
               );
             })}
           </div>

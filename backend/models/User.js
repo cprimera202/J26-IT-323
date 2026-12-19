@@ -59,7 +59,8 @@ const userSchema = new mongoose.Schema(
         "Ophthalmology",
         "Vitreoretinal Unit",
         "Medical Retina",
-        "Retinal Imaging Unit"
+        "Retinal Imaging Unit",
+        "Biochemistry"
       ],
       required: function () {
         return this.role === "DOCTOR" || this.role === "TECHNICIAN";
