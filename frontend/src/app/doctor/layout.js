@@ -6,14 +6,14 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 
 export default function DoctorLayout({ children }) {
   const pathname = usePathname();
-  const isPatientDetail =
-    /^\/doctor\/patients\/[^/]+\/?$/.test(pathname || "");
+  const isPatientContext =
+    /^\/doctor\/patients\/[^/]+(?:\/.*)?\/?$/.test(pathname || "");
 
   return (
     <DashboardLayout
-      hideSidebar={!isPatientDetail}
-      hideSidebarBrand={isPatientDetail}
-      navOverSidebar={isPatientDetail}
+      hideSidebar={!isPatientContext}
+      hideSidebarBrand={isPatientContext}
+      navOverSidebar={isPatientContext}
       showTopNavLinks
       navItems={[
         { label: "Dashboard", href: "/doctor/dashboard" },

@@ -417,6 +417,7 @@ export default function CreateStaffPage() {
                     <option value="Vitreoretinal Unit">Vitreoretinal Unit</option>
                     <option value="Medical Retina">Medical Retina</option>
                     <option value="Retinal Imaging Unit">Retinal Imaging Unit</option>
+                    <option value="Biochemistry">Biochemistry</option>
                   </select>
 
                   <input
