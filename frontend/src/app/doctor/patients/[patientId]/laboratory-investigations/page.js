@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { createLaboratoryInvestigationRequest } from "@/services/doctorApi";
+import {
+  createLaboratoryInvestigationRequest,
+  getPatientLaboratoryInvestigationRequests
+} from "@/services/doctorApi";
 
 const investigations = [
   {
@@ -35,9 +38,40 @@ export default function EssentialInvestigations() {
   const [selected, setSelected] = useState([]);
   const [investigationDate, setInvestigationDate] = useState("");
   const [notes, setNotes] = useState("");
+  const [requests, setRequests] = useState([]);
+  const [requestsLoading, setRequestsLoading] = useState(true);
+  const [requestsError, setRequestsError] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const loadRequests = async () => {
+      try {
+        const response = await getPatientLaboratoryInvestigationRequests(patientId);
+        if (active) setRequests(response.requests || []);
+      } catch (requestError) {
+        if (active) {
+          setRequestsError(
+            requestError.response?.data?.message ||
+              "Unable to load this patient's laboratory investigations."
+          );
+        }
+      } finally {
+        if (active) setRequestsLoading(false);
+      }
+    };
+
+    if (patientId) {
+      loadRequests();
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [patientId]);
 
   const allTests = investigations.flatMap((group) =>
     group.tests.map((test) => ({ ...test, category: group.category }))
@@ -88,6 +122,17 @@ export default function EssentialInvestigations() {
         notes
       });
       setSuccess(response.message);
+      setRequests((currentRequests) =>
+        [response.request, ...currentRequests].sort((first, second) => {
+          const firstDate = new Date(
+            first.investigationDate || first.scheduledAt || first.requestedAt || first.createdAt || 0
+          ).getTime();
+          const secondDate = new Date(
+            second.investigationDate || second.scheduledAt || second.requestedAt || second.createdAt || 0
+          ).getTime();
+          return secondDate - firstDate;
+        })
+      );
       setSelected([]);
       setNotes("");
     } catch (requestError) {
@@ -267,6 +312,114 @@ export default function EssentialInvestigations() {
           </div>
 
         </div>
+
+        <section className="mt-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-7">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-gray-800">
+                Patient&apos;s Laboratory Investigation History
+              </h2>
+              <p className="mt-1 text-sm text-gray-500">
+                All laboratory investigation requests for this patient.
+              </p>
+            </div>
+            <span className="rounded-lg bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-600">
+              {requests.length} Request{requests.length === 1 ? "" : "s"}
+            </span>
+          </div>
+
+          {requestsError && (
+            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {requestsError}
+            </p>
+          )}
+          {requestsLoading ? (
+            <p className="py-6 text-center text-sm text-gray-500">
+              Loading laboratory investigations...
+            </p>
+          ) : requests.length === 0 ? (
+            <p className="rounded-lg bg-gray-50 p-6 text-center text-sm text-gray-500">
+              No laboratory investigations have been requested for this patient.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {requests.map((request) => {
+                const investigationDateValue =
+                  request.investigationDate || request.scheduledAt;
+                const dateOnly = investigationDateValue
+                  ? String(investigationDateValue).slice(0, 10)
+                  : null;
+
+                return (
+                  <article
+                    key={request._id}
+                    className="rounded-lg border border-gray-200 p-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-bold text-orange-700">
+                          Test ID: {request.testId || "Not assigned"}
+                        </p>
+                        <p className="font-semibold text-gray-800">
+                          Investigation Date:{" "}
+                          {dateOnly
+                            ? new Date(`${dateOnly}T00:00:00`).toLocaleDateString()
+                            : "Not recorded"}
+                        </p>
+                        <p className="mt-1 text-sm text-gray-500">
+                          Requested by {request.doctorName || "Unknown doctor"}
+                          {request.requestedAt &&
+                            ` · Requested ${new Date(request.requestedAt).toLocaleString()}`}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+                        {request.status || "REQUESTED"}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {(request.investigations || []).map((investigation) => (
+                        <span
+                          key={investigation.id}
+                          className="rounded-md bg-gray-100 px-3 py-2 text-sm text-gray-700"
+                        >
+                          {investigation.name}
+                          {investigation.unit ? ` (${investigation.unit})` : ""}
+                        </span>
+                      ))}
+                    </div>
+
+                    {(request.attachments || []).length > 0 && (
+                      <div className="mt-4">
+                        <p className="text-sm font-medium text-gray-700">
+                          Patient attachments
+                        </p>
+                        <ul className="mt-1 space-y-1">
+                          {request.attachments.map((attachment) => (
+                            <li
+                              key={attachment._id || attachment.publicId}
+                              className="text-sm text-gray-600"
+                            >
+                              {attachment.fileName} — sent by{" "}
+                              {attachment.senderName || "Patient"}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {request.notes && (
+                      <p className="mt-4 whitespace-pre-wrap text-sm text-gray-600">
+                        <span className="font-medium text-gray-700">Notes: </span>
+                        {request.notes}
+                      </p>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

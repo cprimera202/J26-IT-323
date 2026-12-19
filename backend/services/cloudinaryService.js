@@ -1,5 +1,6 @@
 
 const cloudinary = require("../config/cloudinary");
+const crypto = require("crypto");
 
 const uploadMedicalReport = (file) => {
   return new Promise((resolve, reject) => {
@@ -29,4 +30,43 @@ const uploadMedicalReport = (file) => {
   });
 };
 
-module.exports = { uploadMedicalReport };
+const uploadLaboratoryAttachment = (file, testId) =>
+  new Promise((resolve, reject) => {
+    const resourceType =
+      file.mimetype === "application/pdf" ? "raw" : "image";
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: "laboratory-investigations",
+        public_id: `${testId}-${crypto.randomBytes(12).toString("hex")}`,
+        resource_type: resourceType,
+        type: "authenticated"
+      },
+      (error, result) => {
+        if (error) {
+          return reject(error);
+        }
+
+        resolve({
+          publicId: result.public_id,
+          secureUrl: result.secure_url,
+          resourceType: result.resource_type,
+          format: result.format || "",
+          bytes: result.bytes
+        });
+      }
+    );
+
+    uploadStream.end(file.buffer);
+  });
+
+const deleteLaboratoryAttachment = (attachment) =>
+  cloudinary.uploader.destroy(attachment.publicId, {
+    resource_type: attachment.resourceType,
+    type: "authenticated"
+  });
+
+module.exports = {
+  uploadMedicalReport,
+  uploadLaboratoryAttachment,
+  deleteLaboratoryAttachment
+};

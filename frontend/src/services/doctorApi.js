@@ -12,3 +12,10 @@ export const createLaboratoryInvestigationRequest = async (patientId, data) => {
   );
   return response.data;
 };
+
+export const getPatientLaboratoryInvestigationRequests = async (patientId) => {
+  const response = await api.get(
+    `/doctor/patients/${patientId}/laboratory-investigations`
+  );
+  return response.data;
+};

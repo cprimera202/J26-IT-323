@@ -22,8 +22,60 @@ const investigationSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const attachmentSchema = new mongoose.Schema(
+  {
+    fileName: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    senderName: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    mimeType: {
+      type: String,
+      required: true
+    },
+    publicId: {
+      type: String,
+      required: true
+    },
+    secureUrl: {
+      type: String,
+      required: true
+    },
+    resourceType: {
+      type: String,
+      enum: ["image", "raw"],
+      required: true
+    },
+    format: {
+      type: String,
+      default: ""
+    },
+    bytes: {
+      type: Number,
+      required: true
+    },
+    uploadedAt: {
+      type: Date,
+      default: Date.now
+    }
+  },
+  { timestamps: false }
+);
+
 const laboratoryInvestigationRequestSchema = new mongoose.Schema(
   {
+    testId: {
+      type: String,
+      required: true,
+      unique: true,
+      sparse: true,
+      immutable: true
+    },
     patientId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -57,6 +109,10 @@ const laboratoryInvestigationRequestSchema = new mongoose.Schema(
         validator: (investigations) => investigations.length > 0,
         message: "At least one investigation is required"
       }
+    },
+    attachments: {
+      type: [attachmentSchema],
+      default: []
     },
     notes: {
       type: String,
