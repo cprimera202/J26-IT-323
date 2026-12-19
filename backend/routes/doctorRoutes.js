@@ -9,6 +9,7 @@ const {
   getMyPatients
 } = require("../controllers/doctorController");
 const {
+  getPatientLaboratoryInvestigationRequests,
   createLaboratoryInvestigationRequest
 } = require("../controllers/laboratoryInvestigationController");
 
@@ -17,6 +18,10 @@ router.use(authorizeRoles("DOCTOR"));
 
 // Get patients assigned to logged-in doctor
 router.get("/patients", getMyPatients);
+router.get(
+  "/patients/:patientId/laboratory-investigations",
+  getPatientLaboratoryInvestigationRequests
+);
 router.post(
   "/patients/:patientId/laboratory-investigations",
   createLaboratoryInvestigationRequest
