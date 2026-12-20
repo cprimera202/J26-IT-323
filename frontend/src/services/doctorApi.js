@@ -19,3 +19,23 @@ export const getPatientLaboratoryInvestigationRequests = async (patientId) => {
   );
   return response.data;
 };
+
+export const getImagingTechnicians = async () => {
+  const response = await api.get("/doctor/imaging-technicians");
+  return response.data;
+};
+
+export const getPatientFundusRequests = async (patientId) => {
+  const response = await api.get(
+    `/doctor/patients/${patientId}/fundus-investigations`
+  );
+  return response.data;
+};
+
+export const createPatientFundusRequest = async (patientId, data) => {
+  const response = await api.post(
+    `/doctor/patients/${patientId}/fundus-investigations`,
+    data
+  );
+  return response.data;
+};

@@ -366,43 +366,27 @@ export default function DoctorReviewReportPage() {
             </div>
 
             {report.cloudinaryUrl && (
-              <a
-                href={report.cloudinaryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={openReport}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FFF7ED] px-4 py-2.5 text-xs font-bold text-[#C2410C] transition hover:bg-[#FFEDD5]"
               >
                 <span>↗</span>
-                Open Original PDF
-              </a>
+                View Original PDF
+              </button>
             )}
           </div>
 
           <div className="bg-[#F1F5F9] p-3 sm:p-5">
 
             {report.cloudinaryUrl ? (
-              !pdfError ? (
-                <iframe
-                  src={report.cloudinaryUrl}
-                  title="Original Medical Report PDF"
-                  className="block h-[500px] w-full rounded-xl border border-[#E2E8F0] bg-white sm:h-[700px]"
-                  onError={() => setPdfError(true)}
-                />
-              ) : (
-                <div className="rounded-xl bg-white p-10 text-center">
-                  <p className="text-sm font-semibold text-red-600">
-                    Unable to display PDF preview.
-                  </p>
-                  <a
-                    href={report.cloudinaryUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-block font-bold text-[#EA580C] underline"
-                  >
-                    Open Original PDF
-                  </a>
-                </div>
-              )
+              <button
+                type="button"
+                onClick={openReport}
+                className="block w-full rounded-xl bg-white p-12 text-center text-sm font-bold text-[#EA580C] hover:bg-[#FFF7ED]"
+              >
+                View original document in the browser
+              </button>
             ) : (
               <div className="rounded-xl bg-white p-12 text-center">
                 <p className="text-sm font-semibold text-red-600">

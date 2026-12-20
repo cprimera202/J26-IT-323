@@ -117,7 +117,7 @@ export default function Sidebar({
           children: [
             { label: "OCT", href: `${patientRequestsHref}/oct` },
             { label: "OCTA", href: `${patientRequestsHref}/octa` },
-            { label: "Fundus", href: `${patientRequestsHref}/fundus` }
+            { label: "Fundus", href: `/doctor/patients/${patientId}/imaging/fundus` }
           ]
         }
       ]
