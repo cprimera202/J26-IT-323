@@ -62,6 +62,24 @@ exports.getPatientFundusRequests = async (req, res) => {
   }
 };
 
+exports.getMyFundusRequests = async (req, res) => {
+  try {
+    const requests = await FundusInvestigationRequest.find({
+      patientId: req.user.id
+    })
+      .populate("doctorId", "fullName")
+      .populate("technicianId", "fullName employeeId department")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({ requests });
+  } catch (error) {
+    console.error("Patient Fundus request retrieval failed:", error);
+    return res.status(500).json({
+      message: "Unable to load your Fundus requests."
+    });
+  }
+};
+
 exports.createPatientFundusRequest = async (req, res) => {
   try {
     const { patientId } = req.params;

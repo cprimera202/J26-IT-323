@@ -9,6 +9,9 @@ const {
   uploadMyLaboratoryInvestigationAttachments,
   deleteMyLaboratoryInvestigationAttachment
 } = require("../controllers/laboratoryInvestigationController");
+const {
+  getMyFundusRequests
+} = require("../controllers/fundusInvestigationController");
 
 const allowedFileTypes = new Set([
   "application/pdf",
@@ -46,6 +49,7 @@ router.use(authMiddleware);
 router.use(authorizeRoles("PATIENT"));
 
 router.get("/laboratory-investigations", getMyLaboratoryInvestigationRequests);
+router.get("/fundus-investigations", getMyFundusRequests);
 router.post(
   "/laboratory-investigations/:requestId/attachments",
   handleLabFileUpload,

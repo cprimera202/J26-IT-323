@@ -29,7 +29,7 @@ const menus = {
   PATIENT: [
     { label: "Dashboard", href: "/patient/dashboard", icon: "dashboard" },
     { label: "Medical Reports", href: "/patient/medical-reports", icon: "reports" },
-    { label: "Health History", href: "/patient/health-history", icon: "history" },
+    { label: "Investigations", href: "/patient/investigations", icon: "history" },
     { label: "Lab Test", href: "/patient/Labtest", icon: "flask" },
     { label: "Prescriptions", href: "/patient/prescriptions", icon: "pill" },   
     { label: "Notifications", href: "/patient/notifications", icon: "bell" },
@@ -108,7 +108,7 @@ export default function Sidebar({
         { label: "Patient Details", href: `/doctor/patients/${patientId}`, icon: "users" },
         { label: "Laboratory Investigations", href: `/doctor/patients/${patientId}/laboratory-investigations`,   icon: "flask"},
         { label: "Ophthalmic Examinations", href: `/doctor/patients/${patientId}/ophthalmic-examinations`,   icon: "eye" },
-      
+
         { label :"Other Clinical Investigations", href: `/doctor/patients/${patientId}/other`, icon: "activity" },
           {
             label: "Imaging Investigations",
