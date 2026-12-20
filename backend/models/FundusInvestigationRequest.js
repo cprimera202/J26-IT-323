@@ -77,6 +77,15 @@ const fundusInvestigationRequestSchema = new mongoose.Schema(
       type: Date,
       required: true
     },
+    scheduledDate: {
+      type: Date,
+      default: null
+    },
+    timeSlot: {
+      type: String,
+      enum: ["08:00-10:00", "12:00-14:00", "15:00-17:00"],
+      default: null
+    },
     notes: {
       type: String,
       trim: true,
