@@ -12,6 +12,11 @@ const {
   getPatientLaboratoryInvestigationRequests,
   createLaboratoryInvestigationRequest
 } = require("../controllers/laboratoryInvestigationController");
+const {
+  getImagingTechnicians,
+  getPatientFundusRequests,
+  createPatientFundusRequest
+} = require("../controllers/fundusInvestigationController");
 
 router.use(authMiddleware);
 router.use(authorizeRoles("DOCTOR"));
@@ -25,6 +30,15 @@ router.get(
 router.post(
   "/patients/:patientId/laboratory-investigations",
   createLaboratoryInvestigationRequest
+);
+router.get("/imaging-technicians", getImagingTechnicians);
+router.get(
+  "/patients/:patientId/fundus-investigations",
+  getPatientFundusRequests
+);
+router.post(
+  "/patients/:patientId/fundus-investigations",
+  createPatientFundusRequest
 );
 
 module.exports = router;
