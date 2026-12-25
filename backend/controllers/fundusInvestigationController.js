@@ -51,6 +51,7 @@ exports.getPatientFundusRequests = async (req, res) => {
       doctorId: req.user.id
     })
       .populate("technicianId", "fullName employeeId department")
+      .populate("attachments.uploadedBy", "fullName")
       .sort({ createdAt: -1 });
 
     return res.status(200).json({ requests });
@@ -69,6 +70,7 @@ exports.getMyFundusRequests = async (req, res) => {
     })
       .populate("doctorId", "fullName")
       .populate("technicianId", "fullName employeeId department")
+      .populate("attachments.uploadedBy", "fullName")
       .sort({ createdAt: -1 });
 
     return res.status(200).json({ requests });

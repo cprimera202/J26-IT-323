@@ -59,7 +59,49 @@ const uploadLaboratoryAttachment = (file, testId) =>
     uploadStream.end(file.buffer);
   });
 
+const uploadFundusAttachment = (file, testId) =>
+  new Promise((resolve, reject) => {
+    const resourceType =
+      file.mimetype === "application/pdf" ? "raw" : "image";
+    const extension = resourceType === "raw" ? ".pdf" : "";
+    const publicId = `${testId}-${crypto.randomBytes(12).toString("hex")}${extension}`;
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: "fundus-investigations",
+        public_id: publicId,
+        resource_type: resourceType,
+        type: "authenticated"
+      },
+      (error, result) => {
+        if (error) {
+          return reject(error);
+        }
+
+        resolve({
+          publicId: result.public_id,
+          secureUrl: cloudinary.url(result.public_id, {
+            resource_type: result.resource_type,
+            type: "authenticated",
+            secure: true,
+            sign_url: true
+          }),
+          resourceType: result.resource_type,
+          format: result.format || "",
+          bytes: result.bytes
+        });
+      }
+    );
+
+    uploadStream.end(file.buffer);
+  });
+
 const deleteLaboratoryAttachment = (attachment) =>
+  cloudinary.uploader.destroy(attachment.publicId, {
+    resource_type: attachment.resourceType,
+    type: "authenticated"
+  });
+
+const deleteFundusAttachment = (attachment) =>
   cloudinary.uploader.destroy(attachment.publicId, {
     resource_type: attachment.resourceType,
     type: "authenticated"
@@ -68,5 +110,7 @@ const deleteLaboratoryAttachment = (attachment) =>
 module.exports = {
   uploadMedicalReport,
   uploadLaboratoryAttachment,
-  deleteLaboratoryAttachment
+  deleteLaboratoryAttachment,
+  uploadFundusAttachment,
+  deleteFundusAttachment
 };

@@ -3,6 +3,28 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  Activity,
+  Bell,
+  Calendar,
+  CalendarPlus,
+  ClipboardList,
+  Eye,
+  FileText,
+  FlaskConical,
+  History,
+  LayoutDashboard,
+  Pill,
+  ScanLine,
+  Settings,
+  ShieldCheck,
+  Stethoscope,
+  ScanEye,
+  Upload,
+  User,
+  Users,
+  Wrench,
+} from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getMyPatients } from "@/services/doctorApi";
 
@@ -28,51 +50,42 @@ const menus = {
 
   PATIENT: [
     { label: "Dashboard", href: "/patient/dashboard", icon: "dashboard" },
-    { label: "Medical Reports", href: "/patient/medical-reports", icon: "reports" },
-    { label: "Investigations", href: "/patient/investigations", icon: "history" },
-    { label: "Lab Test", href: "/patient/Labtest", icon: "flask" },
+    { label: "Clinic Visits", href: "/patient/medical-reports", icon: "calendarPlus" },
+      { label: "Laboratory Orders", href: "/patient/Labtest", icon: "flask" },
+    { label: "Eye Examination Orders", href: "/patient/investigations", icon: "scanEye" },  
     { label: "Prescriptions", href: "/patient/prescriptions", icon: "pill" },   
     { label: "Notifications", href: "/patient/notifications", icon: "bell" },
     { label: "My Profile", href: "/patient/profile", icon: "user" },
   ],
 };
 
-const iconPaths = {
-  dashboard: "M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z",
-  users: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 8v6 M23 11h-6",
-  doctor: "M12 3a4 4 0 0 0-4 4v2a4 4 0 0 0 8 0V7a4 4 0 0 0-4-4 M5 21a7 7 0 0 1 14 0 M19 8v6 M16 11h6",
-  flask: "M9 3h6 M10 3v7l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3 M8 15h8",
-  assignment: "M8 3h8l2 2h3v16H3V5h3z M9 12h6 M9 16h6",
-  shield: "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11 M9 12l2 2 4-4",
-  reports: "M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8",
-  settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.2l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.7-.8l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.2-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 .8-1.7l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.2l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.7.8l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .2 1.8l.1.2v3.4z",
-  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
-  scan: "M3 8V4h4 M17 4h4v4 M21 16v4h-4 M7 20H3v-4 M7 12h10 M12 7v10",
-  history: "M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l4 2",
-  bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4",
-  user: "M20 21a8 8 0 0 0-16 0 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
-  upload: "M12 16V3 M7 8l5-5 5 5 M4 16v5h16v-5",
-  pill: "M10.5 20.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a5.5 5.5 0 0 1 7.8 7.8l-8.5 8.5z M8.5 8.5l7 7",
-  wrench: "M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18a2.12 2.12 0 0 0 3 3l5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z",
-  calendar: "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z",
-  activity: "M22 12h-4l-3 9L9 3l-3 9H2",
-scan: "M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2 M7 12h10 M12 7v10",};
+const icons = {
+  dashboard: LayoutDashboard,
+  users: Users,
+  doctor: Stethoscope,
+  flask: FlaskConical,
+  assignment: ClipboardList,
+  shield: ShieldCheck,
+  reports: FileText,
+  settings: Settings,
+  eye: Eye,
+  scan: ScanLine,
+  history: History,
+  bell: Bell,
+  user: User,
+  upload: Upload,
+  pill: Pill,
+  wrench: Wrench,
+  calendar: Calendar,
+  activity: Activity,
+  calendarPlus: CalendarPlus,
+    scanEye: ScanEye,
+};
 
 function MenuIcon({ name }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={iconPaths[name] || iconPaths.dashboard} />
-    </svg>
-  );
+  const Icon = icons[name] || LayoutDashboard;
+
+  return <Icon className="h-5 w-5 shrink-0" strokeWidth={1.7} aria-hidden="true" />;
 }
 
 export default function Sidebar({

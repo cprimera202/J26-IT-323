@@ -5,6 +5,22 @@ export const getMyFundusRequests = async () => {
   return response.data;
 };
 
+export const uploadFundusAttachments = async (requestId, formData) => {
+  const response = await api.post(
+    `/technician/fundus-requests/${requestId}/attachments`,
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } }
+  );
+  return response.data;
+};
+
+export const deleteFundusAttachment = async (requestId, attachmentId) => {
+  const response = await api.delete(
+    `/technician/fundus-requests/${requestId}/attachments/${attachmentId}`
+  );
+  return response.data;
+};
+
 export const checkFundusAvailability = async (data) => {
   const response = await api.post(
     `/technician/fundus-requests/${data.requestId}/availability`,
