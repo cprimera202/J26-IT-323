@@ -1,5 +1,51 @@
 const mongoose = require("mongoose");
 
+const attachmentSchema = new mongoose.Schema(
+  {
+    fileName: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 255
+    },
+    mimeType: {
+      type: String,
+      required: true
+    },
+    publicId: {
+      type: String,
+      required: true
+    },
+    secureUrl: {
+      type: String,
+      required: true
+    },
+    resourceType: {
+      type: String,
+      enum: ["image", "raw"],
+      required: true
+    },
+    format: {
+      type: String,
+      default: ""
+    },
+    bytes: {
+      type: Number,
+      required: true
+    },
+    uploadedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    },
+    uploadedAt: {
+      type: Date,
+      default: Date.now
+    }
+  },
+  { timestamps: false }
+);
+
 const fundusInvestigationRequestSchema = new mongoose.Schema(
   {
     testId: {
@@ -85,6 +131,10 @@ const fundusInvestigationRequestSchema = new mongoose.Schema(
       type: String,
       enum: ["08:00-10:00", "12:00-14:00", "15:00-17:00"],
       default: null
+    },
+    attachments: {
+      type: [attachmentSchema],
+      default: []
     },
     notes: {
       type: String,

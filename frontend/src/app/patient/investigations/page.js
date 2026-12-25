@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getMyFundusInvestigationRequests } from "@/services/patientApi";
+import FundusAttachmentList from "@/components/investigations/FundusAttachmentList";
 
 const formatDate = (value, includeTime = false) => {
   if (!value) return "Not recorded";
@@ -199,6 +200,10 @@ export default function PatientInvestigationsPage() {
                         {request.notes}
                       </p>
                     )}
+                    <FundusAttachmentList
+                      attachments={request.attachments || []}
+                      emptyMessage="No documents or images uploaded for this test yet."
+                    />
                   </article>
                 );
               })}

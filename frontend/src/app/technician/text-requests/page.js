@@ -4,9 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import {
   checkFundusAvailability,
+  deleteFundusAttachment,
   getMyFundusRequests,
   scheduleFundusRequest,
+  uploadFundusAttachments,
 } from "@/services/technicianApi";
+import { useAuth } from "@/context/AuthContext";
+import FundusAttachmentList from "@/components/investigations/FundusAttachmentList";
 
 /* ---------- scheduling helpers ---------- */
 
@@ -15,6 +19,14 @@ const TIME_SLOTS = [
   { value: "12:00-14:00", label: "12:00 PM – 2:00 PM", endHour: 14 },
   { value: "15:00-17:00", label: "3:00 PM – 5:00 PM", endHour: 17 },
 ];
+const ALLOWED_ATTACHMENT_TYPES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const MAX_ATTACHMENT_FILES = 5;
+const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
 
 const toLocalISO = (d) => {
   const y = d.getFullYear();
@@ -239,6 +251,11 @@ export default function TechnicianTextRequestsPage() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [pendingFiles, setPendingFiles] = useState({});
+  const [attachmentErrors, setAttachmentErrors] = useState({});
+  const [uploadingRequestId, setUploadingRequestId] = useState(null);
+  const [deletingAttachmentId, setDeletingAttachmentId] = useState(null);
+  const { user } = useAuth();
 
   const loadRequests = useCallback(async () => {
     try {
@@ -258,6 +275,107 @@ export default function TechnicianTextRequestsPage() {
   useEffect(() => {
     void Promise.resolve().then(loadRequests);
   }, [loadRequests]);
+
+  const handleAttachmentSelection = (request, event) => {
+    const input = event.currentTarget;
+    const selectedFiles = Array.from(input.files || []);
+    if (selectedFiles.length === 0) return;
+
+    const currentFiles = pendingFiles[request._id] || [];
+    const error = selectedFiles.some(
+      (file) => !ALLOWED_ATTACHMENT_TYPES.has(file.type)
+    )
+      ? "Only PDF, JPG, PNG, and WEBP files are allowed."
+      : selectedFiles.some((file) => file.size > MAX_ATTACHMENT_SIZE)
+        ? "Each file must be 10 MB or smaller."
+        : currentFiles.length + selectedFiles.length > MAX_ATTACHMENT_FILES
+          ? `Select no more than ${MAX_ATTACHMENT_FILES} files per submission.`
+          : "";
+
+    if (error) {
+      setAttachmentErrors((current) => ({ ...current, [request._id]: error }));
+      input.value = "";
+      return;
+    }
+
+    setPendingFiles((current) => ({
+      ...current,
+      [request._id]: [...(current[request._id] || []), ...selectedFiles],
+    }));
+    setAttachmentErrors((current) => ({ ...current, [request._id]: "" }));
+    input.value = "";
+  };
+
+  const submitAttachments = async (request) => {
+    const files = pendingFiles[request._id] || [];
+    if (files.length === 0) return;
+
+    const formData = new FormData();
+    files.forEach((file) => formData.append("files", file));
+    setUploadingRequestId(request._id);
+    setAttachmentErrors((current) => ({ ...current, [request._id]: "" }));
+
+    try {
+      const response = await uploadFundusAttachments(request._id, formData);
+      setRequests((current) =>
+        current.map((item) =>
+          item._id === request._id
+            ? {
+                ...item,
+                attachments: [
+                  ...(item.attachments || []),
+                  ...(response.attachments || []),
+                ],
+              }
+            : item
+        )
+      );
+      setPendingFiles((current) => ({ ...current, [request._id]: [] }));
+    } catch (uploadError) {
+      setAttachmentErrors((current) => ({
+        ...current,
+        [request._id]:
+          uploadError.response?.data?.message ||
+          "Unable to upload the selected files.",
+      }));
+    } finally {
+      setUploadingRequestId(null);
+    }
+  };
+
+  const removeAttachment = async (request, attachment) => {
+    if (!window.confirm(`Remove "${attachment.fileName}" from this test?`)) {
+      return;
+    }
+
+    setDeletingAttachmentId(attachment._id);
+    setAttachmentErrors((current) => ({ ...current, [request._id]: "" }));
+    try {
+      await deleteFundusAttachment(request._id, attachment._id);
+      setRequests((current) =>
+        current.map((item) =>
+          item._id === request._id
+            ? {
+                ...item,
+                attachments: (item.attachments || []).filter(
+                  (currentAttachment) =>
+                    currentAttachment._id !== attachment._id
+                ),
+              }
+            : item
+        )
+      );
+    } catch (deleteError) {
+      setAttachmentErrors((current) => ({
+        ...current,
+        [request._id]:
+          deleteError.response?.data?.message ||
+          "Unable to remove the uploaded file.",
+      }));
+    } finally {
+      setDeletingAttachmentId(null);
+    }
+  };
 
   const handleScheduled = (id, updates) => {
     setRequests((prev) =>
@@ -401,6 +519,105 @@ export default function TechnicianTextRequestsPage() {
                         {request.notes}
                       </p>
                     )}
+
+                    <div className="mt-5 rounded-xl border border-slate-200 p-4">
+                      <div>
+                        <h4 className="text-sm font-semibold text-slate-900">
+                          Test documents and images
+                        </h4>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Uploaded files are shared with the doctor and patient.
+                        </p>
+                      </div>
+
+                      <FundusAttachmentList
+                        attachments={request.attachments || []}
+                        currentUserId={user?._id || user?.id}
+                        onRemove={(attachment) =>
+                          removeAttachment(request, attachment)
+                        }
+                        deletingAttachmentId={deletingAttachmentId}
+                        isBusy={
+                          uploadingRequestId !== null ||
+                          deletingAttachmentId !== null
+                        }
+                        emptyMessage="No documents or images uploaded for this test yet."
+                      />
+
+                      {(pendingFiles[request._id] || []).length > 0 && (
+                        <ul className="mt-3 space-y-2 rounded-lg bg-slate-50 p-3">
+                          {pendingFiles[request._id].map((file, index) => (
+                            <li
+                              key={`${file.name}-${file.lastModified}-${index}`}
+                              className="flex items-center justify-between gap-3 text-sm"
+                            >
+                              <span className="truncate text-slate-700">
+                                {file.name}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={
+                                  uploadingRequestId !== null ||
+                                  deletingAttachmentId !== null
+                                }
+                                onClick={() =>
+                                  setPendingFiles((current) => ({
+                                    ...current,
+                                    [request._id]: current[request._id].filter(
+                                      (_, fileIndex) => fileIndex !== index
+                                    ),
+                                  }))
+                                }
+                                className="shrink-0 text-xs font-semibold text-red-600 hover:text-red-800 disabled:opacity-50"
+                              >
+                                Remove
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <label className="mt-4 block text-sm font-medium text-slate-700">
+                        {uploadingRequestId === request._id
+                          ? "Uploading files..."
+                          : "Select PDF or image files"}
+                        <input
+                          type="file"
+                          multiple
+                          accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                          disabled={
+                            uploadingRequestId !== null ||
+                            deletingAttachmentId !== null
+                          }
+                          onChange={(event) =>
+                            handleAttachmentSelection(request, event)
+                          }
+                          className="mt-2 block w-full rounded-lg border border-slate-300 p-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-blue-700"
+                        />
+                      </label>
+                      <p className="mt-1 text-xs text-slate-500">
+                        PDF, JPG, PNG, or WEBP; up to 5 files per submission, 10 MB each.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => submitAttachments(request)}
+                        disabled={
+                          !(pendingFiles[request._id] || []).length ||
+                          uploadingRequestId !== null ||
+                          deletingAttachmentId !== null
+                        }
+                        className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {uploadingRequestId === request._id
+                          ? "Submitting..."
+                          : "Submit files"}
+                      </button>
+                      {attachmentErrors[request._id] && (
+                        <p role="alert" className="mt-2 text-sm text-red-700">
+                          {attachmentErrors[request._id]}
+                        </p>
+                      )}
+                    </div>
 
                     {/* Scheduling */}
                     {request.scheduledDate && request.timeSlot ? (

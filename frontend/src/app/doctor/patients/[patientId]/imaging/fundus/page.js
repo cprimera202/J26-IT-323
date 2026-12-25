@@ -8,6 +8,7 @@ import {
   getMyPatients,
   getPatientFundusRequests,
 } from "@/services/doctorApi";
+import FundusAttachmentList from "@/components/investigations/FundusAttachmentList";
 
 /* ---------- constants ---------- */
 
@@ -801,6 +802,10 @@ export default function FundusRequestForm() {
                     {request.notes}
                   </p>
                 )}
+                <FundusAttachmentList
+                  attachments={request.attachments || []}
+                  emptyMessage="No documents or images uploaded for this test yet."
+                />
               </article>
             ))}
           </div>
