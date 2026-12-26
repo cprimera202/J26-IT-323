@@ -142,6 +142,7 @@ export default function Sidebar({
           ]
         },
               { label: "Treatment Plans", href: `/doctor/patients/${patientId}/treatment`,   icon: "clipboardList" },
+                 { label: "Prescriptions", href: `/doctor/patients/${patientId}/prescription`,   icon: "pill" },
               { label: "Surgery", href: `/doctor/patients/${patientId}/surgery`,   icon: "syringe" },
       ]
     : menus[role] || [];

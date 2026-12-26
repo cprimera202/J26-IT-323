@@ -15,6 +15,11 @@ export const getMyTreatmentPlans = async () => {
   return response.data;
 };
 
+export const getMyPrescriptions = async () => {
+  const response = await api.get("/patient/prescriptions");
+  return response.data;
+};
+
 export const uploadLaboratoryInvestigationAttachments = async (
   requestId,
   formData
