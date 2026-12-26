@@ -17,6 +17,12 @@ const {
   getPatientFundusRequests,
   createPatientFundusRequest
 } = require("../controllers/fundusInvestigationController");
+const {
+  getPatientTreatmentPlans,
+  createTreatmentPlan,
+  updateTreatmentPlan,
+  deleteTreatmentPlan
+} = require("../controllers/treatmentPlanController");
 
 router.use(authMiddleware);
 router.use(authorizeRoles("DOCTOR"));
@@ -39,6 +45,22 @@ router.get(
 router.post(
   "/patients/:patientId/fundus-investigations",
   createPatientFundusRequest
+);
+router.get(
+  "/patients/:patientId/treatment-plans",
+  getPatientTreatmentPlans
+);
+router.post(
+  "/patients/:patientId/treatment-plans",
+  createTreatmentPlan
+);
+router.put(
+  "/patients/:patientId/treatment-plans/:planId",
+  updateTreatmentPlan
+);
+router.delete(
+  "/patients/:patientId/treatment-plans/:planId",
+  deleteTreatmentPlan
 );
 
 module.exports = router;

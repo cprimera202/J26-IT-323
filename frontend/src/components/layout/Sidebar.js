@@ -24,6 +24,9 @@ import {
   User,
   Users,
   Wrench,
+  Syringe,
+  
+  
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getMyPatients } from "@/services/doctorApi";
@@ -53,6 +56,7 @@ const menus = {
     { label: "Clinic Visits", href: "/patient/medical-reports", icon: "calendarPlus" },
       { label: "Laboratory Orders", href: "/patient/Labtest", icon: "flask" },
     { label: "Eye Examination Orders", href: "/patient/investigations", icon: "scanEye" },  
+    { label: "Treatment Plans", href: "/patient/treatment-plans", icon: "clipboardList" },
     { label: "Prescriptions", href: "/patient/prescriptions", icon: "pill" },   
     { label: "Notifications", href: "/patient/notifications", icon: "bell" },
     { label: "My Profile", href: "/patient/profile", icon: "user" },
@@ -80,6 +84,9 @@ const icons = {
   activity: Activity,
   calendarPlus: CalendarPlus,
     scanEye: ScanEye,
+    syringe: Syringe,
+ clipboardList: ClipboardList,
+ stethoscope: Stethoscope,
 };
 
 function MenuIcon({ name }) {
@@ -118,13 +125,14 @@ export default function Sidebar({
   const menuItems = role === "DOCTOR" && patientId
     ? [
          { label: "Dashboard", href: `/doctor/patients/${patientId}/dashboard`, icon: "dashboard" },
-        { label: "Patient Details", href: `/doctor/patients/${patientId}`, icon: "users" },
+        { label: "Patient Records", href: `/doctor/patients/${patientId}`, icon: "users" },
+         { label: "Diagnosis", href: `/doctor/patients/${patientId}/diagnosis`,   icon: "stethoscope" },
         { label: "Laboratory Investigations", href: `/doctor/patients/${patientId}/laboratory-investigations`,   icon: "flask"},
-        { label: "Ophthalmic Examinations", href: `/doctor/patients/${patientId}/ophthalmic-examinations`,   icon: "eye" },
+   { label: "Imaging Investigations", href: `/doctor/patients/${patientId}/imaging`,   icon: "eye" },
 
         { label :"Other Clinical Investigations", href: `/doctor/patients/${patientId}/other`, icon: "activity" },
           {
-            label: "Imaging Investigations",
+            label: "Scans Analysis",
           href: patientRequestsHref,
           icon: "scan",
           children: [
@@ -132,7 +140,9 @@ export default function Sidebar({
             { label: "OCTA", href: `${patientRequestsHref}/octa` },
             { label: "Fundus", href: `/doctor/patients/${patientId}/imaging/fundus` }
           ]
-        }
+        },
+              { label: "Treatment Plans", href: `/doctor/patients/${patientId}/treatment`,   icon: "clipboardList" },
+              { label: "Surgery", href: `/doctor/patients/${patientId}/surgery`,   icon: "syringe" },
       ]
     : menus[role] || [];
 

@@ -10,6 +10,11 @@ export const getMyFundusInvestigationRequests = async () => {
   return response.data;
 };
 
+export const getMyTreatmentPlans = async () => {
+  const response = await api.get("/patient/treatment-plans");
+  return response.data;
+};
+
 export const uploadLaboratoryInvestigationAttachments = async (
   requestId,
   formData
