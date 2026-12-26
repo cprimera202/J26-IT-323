@@ -69,3 +69,37 @@ export const deletePatientTreatmentPlan = async (patientId, planId) => {
   );
   return response.data;
 };
+
+export const getPatientPrescriptions = async (patientId) => {
+  const response = await api.get(
+    `/doctor/patients/${patientId}/prescriptions`
+  );
+  return response.data;
+};
+
+export const createPatientPrescription = async (patientId, data) => {
+  const response = await api.post(
+    `/doctor/patients/${patientId}/prescriptions`,
+    data
+  );
+  return response.data;
+};
+
+export const updatePatientPrescription = async (
+  patientId,
+  prescriptionId,
+  data
+) => {
+  const response = await api.put(
+    `/doctor/patients/${patientId}/prescriptions/${prescriptionId}`,
+    data
+  );
+  return response.data;
+};
+
+export const deletePatientPrescription = async (patientId, prescriptionId) => {
+  const response = await api.delete(
+    `/doctor/patients/${patientId}/prescriptions/${prescriptionId}`
+  );
+  return response.data;
+};

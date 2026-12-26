@@ -15,6 +15,9 @@ const {
 const {
   getMyTreatmentPlans
 } = require("../controllers/treatmentPlanController");
+const {
+  getMyPrescriptions
+} = require("../controllers/prescriptionController");
 
 const allowedFileTypes = new Set([
   "application/pdf",
@@ -54,6 +57,7 @@ router.use(authorizeRoles("PATIENT"));
 router.get("/laboratory-investigations", getMyLaboratoryInvestigationRequests);
 router.get("/fundus-investigations", getMyFundusRequests);
 router.get("/treatment-plans", getMyTreatmentPlans);
+router.get("/prescriptions", getMyPrescriptions);
 router.post(
   "/laboratory-investigations/:requestId/attachments",
   handleLabFileUpload,

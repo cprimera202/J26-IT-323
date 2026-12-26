@@ -23,6 +23,12 @@ const {
   updateTreatmentPlan,
   deleteTreatmentPlan
 } = require("../controllers/treatmentPlanController");
+const {
+  getPatientPrescriptions,
+  createPrescription,
+  updatePrescription,
+  deletePrescription
+} = require("../controllers/prescriptionController");
 
 router.use(authMiddleware);
 router.use(authorizeRoles("DOCTOR"));
@@ -61,6 +67,22 @@ router.put(
 router.delete(
   "/patients/:patientId/treatment-plans/:planId",
   deleteTreatmentPlan
+);
+router.get(
+  "/patients/:patientId/prescriptions",
+  getPatientPrescriptions
+);
+router.post(
+  "/patients/:patientId/prescriptions",
+  createPrescription
+);
+router.put(
+  "/patients/:patientId/prescriptions/:prescriptionId",
+  updatePrescription
+);
+router.delete(
+  "/patients/:patientId/prescriptions/:prescriptionId",
+  deletePrescription
 );
 
 module.exports = router;
