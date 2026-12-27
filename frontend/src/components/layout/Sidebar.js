@@ -125,7 +125,7 @@ export default function Sidebar({
   const menuItems = role === "DOCTOR" && patientId
     ? [
          { label: "Dashboard", href: `/doctor/patients/${patientId}/dashboard`, icon: "dashboard" },
-        { label: "Patient Records", href: `/doctor/patients/${patientId}`, icon: "users" },
+        { label: "Patient Records", href: `/doctor/patients/${patientId}/records`, icon: "users" },
          { label: "Diagnosis", href: `/doctor/patients/${patientId}/diagnosis`,   icon: "stethoscope" },
         { label: "Laboratory Investigations", href: `/doctor/patients/${patientId}/laboratory-investigations`,   icon: "flask"},
    { label: "Imaging Investigations", href: `/doctor/patients/${patientId}/imaging`,   icon: "eye" },

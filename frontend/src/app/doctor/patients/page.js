@@ -184,7 +184,7 @@ export default function DoctorPatientsPage() {
                           </td>
                           <td className="px-4 py-4 font-semibold text-[#0F172A]">
                             <Link
-                              href={`/doctor/patients/${patient._id}`}
+                               href={`/doctor/patients/${patient._id}/dashboard`}
                               className="text-[#0F52BA] hover:underline"
                             >
                               {patient.fullName}
@@ -203,7 +203,7 @@ export default function DoctorPatientsPage() {
                           </td>
                           <td className="px-4 py-4">
                             <Link
-                              href={`/doctor/patients/${patient._id}`}
+                              href={`/doctor/patients/${patient._id}/dashboard`}
                               className="inline-flex rounded-lg bg-[#EFF6FF] px-3 py-2 text-xs font-bold text-[#1D4ED8] hover:bg-[#DBEAFE]"
                             >
                               View details
