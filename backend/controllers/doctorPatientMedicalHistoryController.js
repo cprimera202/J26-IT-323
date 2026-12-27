@@ -7,6 +7,15 @@ const {
   getMedicalHistoryDocumentUrl
 } = require("../services/cloudinaryService");
 
+const repeatableSections = new Set([
+  "Family Medical History",
+  "Previous Eye Diseases",
+  "Allergies",
+  "Previous Surgeries",
+  "Current Medical Conditions",
+  "Previous Treatment Plans"
+]);
+
 const sectionFields = {
   "Diabetes History": [
     "Diabetes Type",
@@ -102,29 +111,50 @@ const normalizeSections = (value) => {
     if (!Object.prototype.hasOwnProperty.call(sectionFields, section)) {
       throw new Error(`Unknown medical history section: ${section}.`);
     }
-    if (!fields || typeof fields !== "object" || Array.isArray(fields)) {
-      throw new Error(`Details for ${section} must be an object.`);
-    }
 
     const allowedFields = sectionFields[section];
-    for (const field of Object.keys(fields)) {
-      if (!allowedFields.includes(field)) {
-        throw new Error(`Unknown field "${field}" in ${section}.`);
+    const entries = repeatableSections.has(section)
+      ? (Array.isArray(fields) ? fields : [fields])
+      : [fields];
+    const normalizedEntries = entries.map((entry) => {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+        throw new Error(`Details for ${section} must be an object.`);
       }
-    }
 
-    normalized[section] = {};
-    for (const field of allowedFields) {
-      const fieldValue = fields[field] ?? "";
-      if (typeof fieldValue !== "string" || fieldValue.length > 5000) {
-        throw new Error(`${section}: ${field} must be text no longer than 5000 characters.`);
+      for (const field of Object.keys(entry)) {
+        if (!allowedFields.includes(field)) {
+          throw new Error(`Unknown field "${field}" in ${section}.`);
+        }
       }
-      normalized[section][field] = fieldValue;
-    }
+
+      const normalizedEntry = {};
+      for (const field of allowedFields) {
+        const fieldValue = entry[field] ?? "";
+        if (typeof fieldValue !== "string" || fieldValue.length > 5000) {
+          throw new Error(`${section}: ${field} must be text no longer than 5000 characters.`);
+        }
+        normalizedEntry[field] = fieldValue;
+      }
+      return normalizedEntry;
+    });
+
+    normalized[section] = repeatableSections.has(section)
+      ? normalizedEntries
+      : normalizedEntries[0];
   }
 
   return normalized;
 };
+
+const formatSections = (sections) =>
+  Object.fromEntries(
+    Object.entries(sections || {}).map(([section, value]) => [
+      section,
+      repeatableSections.has(section) && !Array.isArray(value)
+        ? [value]
+        : value
+    ])
+  );
 
 const findAssignedPatient = async (req, res) => {
   const { patientId } = req.params;
@@ -153,7 +183,7 @@ const findAssignedPatient = async (req, res) => {
 
 const formatHistory = (history) => ({
   _id: history._id,
-  sections: history.sections,
+  sections: formatSections(history.sections),
   documents: history.documents.map((document) => ({
     _id: document._id,
     fileName: document.fileName,
