@@ -1,6 +1,7 @@
 
 const cloudinary = require("../config/cloudinary");
 const crypto = require("crypto");
+const path = require("path");
 
 const uploadMedicalReport = (file) => {
   return new Promise((resolve, reject) => {
@@ -95,6 +96,48 @@ const uploadFundusAttachment = (file, testId) =>
     uploadStream.end(file.buffer);
   });
 
+const uploadMedicalHistoryDocument = (file) =>
+  new Promise((resolve, reject) => {
+    const extension = path.extname(file.originalname).toLowerCase();
+    const publicId = `medical-history-${crypto.randomBytes(16).toString("hex")}${extension}`;
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: "medical-history",
+        public_id: publicId,
+        resource_type: "raw",
+        type: "authenticated"
+      },
+      (error, result) => {
+        if (error) {
+          return reject(error);
+        }
+
+        resolve({
+          publicId: result.public_id,
+          fileName: file.originalname,
+          mimetype: file.mimetype,
+          bytes: result.bytes
+        });
+      }
+    );
+
+    uploadStream.end(file.buffer);
+  });
+
+const deleteMedicalHistoryDocument = (document) =>
+  cloudinary.uploader.destroy(document.publicId, {
+    resource_type: "raw",
+    type: "authenticated"
+  });
+
+const getMedicalHistoryDocumentUrl = (publicId) =>
+  cloudinary.url(publicId, {
+    resource_type: "raw",
+    type: "authenticated",
+    secure: true,
+    sign_url: true
+  });
+
 const deleteLaboratoryAttachment = (attachment) =>
   cloudinary.uploader.destroy(attachment.publicId, {
     resource_type: attachment.resourceType,
@@ -112,5 +155,8 @@ module.exports = {
   uploadLaboratoryAttachment,
   deleteLaboratoryAttachment,
   uploadFundusAttachment,
-  deleteFundusAttachment
+  deleteFundusAttachment,
+  uploadMedicalHistoryDocument,
+  deleteMedicalHistoryDocument,
+  getMedicalHistoryDocumentUrl
 };

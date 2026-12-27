@@ -5,6 +5,26 @@ export const getMyPatients = async () => {
   return response.data;
 };
 
+export const getPatientMedicalHistory = async (patientId) => {
+  const response = await api.get(
+    `/doctor/patients/${patientId}/medical-history`
+  );
+  return response.data;
+};
+
+export const savePatientMedicalHistory = async (patientId, sections, files) => {
+  const formData = new FormData();
+  formData.append("sections", JSON.stringify(sections));
+  files.forEach((file) => formData.append("documents", file));
+
+  const response = await api.put(
+    `/doctor/patients/${patientId}/medical-history`,
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } }
+  );
+  return response.data;
+};
+
 export const createLaboratoryInvestigationRequest = async (patientId, data) => {
   const response = await api.post(
     `/doctor/patients/${patientId}/laboratory-investigations`,

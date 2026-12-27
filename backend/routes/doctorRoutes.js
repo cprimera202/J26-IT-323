@@ -9,6 +9,11 @@ const {
   getMyPatients
 } = require("../controllers/doctorController");
 const {
+  getPatientMedicalHistory,
+  savePatientMedicalHistory
+} = require("../controllers/doctorPatientMedicalHistoryController");
+const uploadMedicalHistoryDocuments = require("../middleware/medicalHistoryUpload");
+const {
   getPatientLaboratoryInvestigationRequests,
   createLaboratoryInvestigationRequest
 } = require("../controllers/laboratoryInvestigationController");
@@ -35,6 +40,15 @@ router.use(authorizeRoles("DOCTOR"));
 
 // Get patients assigned to logged-in doctor
 router.get("/patients", getMyPatients);
+router.get(
+  "/patients/:patientId/medical-history",
+  getPatientMedicalHistory
+);
+router.put(
+  "/patients/:patientId/medical-history",
+  uploadMedicalHistoryDocuments,
+  savePatientMedicalHistory
+);
 router.get(
   "/patients/:patientId/laboratory-investigations",
   getPatientLaboratoryInvestigationRequests
