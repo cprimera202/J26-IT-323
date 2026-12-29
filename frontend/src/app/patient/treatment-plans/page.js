@@ -13,7 +13,7 @@ const formatDate = (value) => {
 
 const statusStyles = {
   Active: "bg-green-50 text-green-700",
-  Completed: "bg-blue-50 text-blue-700",
+  Completed: "bg-[#EBF3FC] text-[#0F52BA]",
   "On Hold": "bg-amber-50 text-amber-700"
 };
 
@@ -49,29 +49,31 @@ export default function PatientTreatmentPlansPage() {
 
   return (
     <ProtectedRoute allowedRoles={["PATIENT"]}>
-      <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-800">
+      <main className="min-h-screen bg-[#F6F9FC] px-4 py-8 text-[#10243E]">
         <div className="mx-auto max-w-5xl">
           <header className="mb-6">
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-[#0B2E59]">
               My Treatment Plans
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-[#4A607A]">
               View treatment plans created for you by your doctor.
             </p>
           </header>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <section className="rounded-2xl border border-[#D5E2F0] bg-white p-5 shadow-sm sm:p-7">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">Treatment Plan List</h2>
+              <h2 className="text-lg font-semibold text-[#0B2E59]">
+                Treatment Plan List
+              </h2>
               {!loading && !error && (
-                <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
+                <span className="rounded-full bg-[#EBF3FC] px-3 py-1 text-sm font-semibold text-[#0F52BA]">
                   {plans.length} {plans.length === 1 ? "plan" : "plans"}
                 </span>
               )}
             </div>
 
             {loading ? (
-              <p role="status" className="py-8 text-center text-sm text-slate-500">
+              <p role="status" className="py-8 text-center text-sm text-[#4A607A]">
                 Loading your treatment plans...
               </p>
             ) : error ? (
@@ -82,7 +84,7 @@ export default function PatientTreatmentPlansPage() {
                 {error}
               </p>
             ) : plans.length === 0 ? (
-              <p className="rounded-lg bg-slate-50 p-6 text-center text-sm text-slate-500">
+              <p className="rounded-lg bg-[#EBF3FC] p-6 text-center text-sm text-[#4A607A]">
                 Your doctor has not created any treatment plans yet.
               </p>
             ) : (
@@ -90,90 +92,90 @@ export default function PatientTreatmentPlansPage() {
                 {plans.map((plan) => (
                   <article
                     key={plan._id}
-                    className="rounded-xl border border-slate-200 p-4 sm:p-5"
+                    className="rounded-xl border border-[#D5E2F0] p-4 transition hover:bg-[#F6F9FC] sm:p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <h3 className="text-lg font-semibold text-slate-900">
+                        <h3 className="text-lg font-semibold text-[#0B2E59]">
                           {plan.title}
                         </h3>
-                        <p className="mt-1 text-sm text-slate-600">
+                        <p className="mt-1 text-sm text-[#4A607A]">
                           {plan.treatmentType} · {plan.affectedEye}
                         </p>
                       </div>
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          statusStyles[plan.status] || "bg-slate-100 text-slate-700"
+                          statusStyles[plan.status] || "bg-[#EBF3FC] text-[#4A607A]"
                         }`}
                       >
                         {plan.status}
                       </span>
                     </div>
 
-                    <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                      <div>
-                        <dt className="text-slate-500">Start date</dt>
-                        <dd className="mt-1 font-medium text-slate-800">
+                    <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                      <div className="rounded-lg bg-[#EBF3FC] p-3">
+                        <dt className="text-[#4A607A]">Start date</dt>
+                        <dd className="mt-1 font-medium text-[#10243E]">
                           {formatDate(plan.startDate)}
                         </dd>
                       </div>
-                      <div>
-                        <dt className="text-slate-500">Next monitoring date</dt>
-                        <dd className="mt-1 font-medium text-slate-800">
+                      <div className="rounded-lg bg-[#EBF3FC] p-3">
+                        <dt className="text-[#4A607A]">Next monitoring date</dt>
+                        <dd className="mt-1 font-medium text-[#10243E]">
                           {formatDate(plan.nextMonitoringDate)}
                         </dd>
                       </div>
-                      <div>
-                        <dt className="text-slate-500">Doctor</dt>
-                        <dd className="mt-1 font-medium text-slate-800">
+                      <div className="rounded-lg bg-[#EBF3FC] p-3">
+                        <dt className="text-[#4A607A]">Doctor</dt>
+                        <dd className="mt-1 font-medium text-[#10243E]">
                           {plan.doctorId?.fullName || "Your doctor"}
                         </dd>
                       </div>
                       {plan.monitoringMethods?.length > 0 && (
-                        <div>
-                          <dt className="text-slate-500">Monitoring methods</dt>
-                          <dd className="mt-1 font-medium text-slate-800">
+                        <div className="rounded-lg bg-[#EBF3FC] p-3">
+                          <dt className="text-[#4A607A]">Monitoring methods</dt>
+                          <dd className="mt-1 font-medium text-[#10243E]">
                             {plan.monitoringMethods.join(", ")}
                           </dd>
                         </div>
                       )}
                     </dl>
 
-                    <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
+                    <div className="mt-4 space-y-3 border-t border-[#D5E2F0] pt-4 text-sm">
                       <div>
-                        <h4 className="font-semibold text-slate-700">
+                        <h4 className="font-semibold text-[#0B2E59]">
                           Treatment description
                         </h4>
-                        <p className="mt-1 whitespace-pre-wrap text-slate-600">
+                        <p className="mt-1 whitespace-pre-wrap text-[#4A607A]">
                           {plan.treatmentDescription}
                         </p>
                       </div>
                       {plan.monitoringInstructions && (
                         <div>
-                          <h4 className="font-semibold text-slate-700">
+                          <h4 className="font-semibold text-[#0B2E59]">
                             Monitoring instructions
                           </h4>
-                          <p className="mt-1 whitespace-pre-wrap text-slate-600">
+                          <p className="mt-1 whitespace-pre-wrap text-[#4A607A]">
                             {plan.monitoringInstructions}
                           </p>
                         </div>
                       )}
                       {plan.treatmentGoals && (
                         <div>
-                          <h4 className="font-semibold text-slate-700">
+                          <h4 className="font-semibold text-[#0B2E59]">
                             Treatment goals
                           </h4>
-                          <p className="mt-1 whitespace-pre-wrap text-slate-600">
+                          <p className="mt-1 whitespace-pre-wrap text-[#4A607A]">
                             {plan.treatmentGoals}
                           </p>
                         </div>
                       )}
                       {plan.doctorEvaluation && (
                         <div>
-                          <h4 className="font-semibold text-slate-700">
+                          <h4 className="font-semibold text-[#0B2E59]">
                             Doctor&apos;s evaluation
                           </h4>
-                          <p className="mt-1 whitespace-pre-wrap text-slate-600">
+                          <p className="mt-1 whitespace-pre-wrap text-[#4A607A]">
                             {plan.doctorEvaluation}
                           </p>
                         </div>

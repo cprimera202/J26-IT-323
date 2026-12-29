@@ -126,11 +126,7 @@ exports.createPatientFundusRequest = async (req, res) => {
 
     if (
       !["Right Eye (OD)", "Both", "Left Eye (OS)"].includes(eye) ||
-      ![
-        "Color Fundus Photography",
-        "Red-Free Photography",
-        "Widefield Fundus Photography"
-      ].includes(photographyType) ||
+      !["Fundus", "OCT", "OCTA"].includes(photographyType) ||
       ![
         "DR Screening",
         "DR Severity Grading",
