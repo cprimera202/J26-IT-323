@@ -85,11 +85,7 @@ const fundusInvestigationRequestSchema = new mongoose.Schema(
     },
     photographyType: {
       type: String,
-      enum: [
-        "Color Fundus Photography",
-        "Red-Free Photography",
-        "Widefield Fundus Photography"
-      ],
+      enum: ["Fundus", "OCT", "OCTA"],
       required: true
     },
     indication: {

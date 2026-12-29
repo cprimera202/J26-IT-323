@@ -20,19 +20,19 @@ const EYES = [
 
 const PHOTO_TYPES = [
   {
-    value: "Color Fundus Photography",
-    title: "Color Fundus",
-    desc: "Standard full-color retinal image",
+    value: "Fundus",
+    title: "Fundus",
+    desc: "Color photograph of the retina",
   },
   {
-    value: "Red-Free Photography",
-    title: "Red-Free",
-    desc: "Highlights vessels & nerve fibre layer",
+    value: "OCT",
+    title: "OCT",
+    desc: "Optical coherence tomography scan",
   },
   {
-    value: "Widefield Fundus Photography",
-    title: "Widefield",
-    desc: "Captures the peripheral retina",
+    value: "OCTA",
+    title: "OCTA",
+    desc: "OCT angiography scan of retinal blood flow",
   },
 ];
 
@@ -89,7 +89,7 @@ const addDays = (n) => {
 
 const initialForm = {
   eye: "Both",
-  photographyType: "Color Fundus Photography",
+  photographyType: "Fundus",
   indication: "DR Screening",
   dilation: "As Required",
   priority: "Routine",

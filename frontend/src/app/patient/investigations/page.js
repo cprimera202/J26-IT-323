@@ -14,16 +14,16 @@ const formatDate = (value, includeTime = false) => {
 };
 
 const statusStyles = {
-  requested: "bg-amber-50 text-amber-800",
-  scheduled: "bg-blue-50 text-blue-800",
-  completed: "bg-green-50 text-green-800",
-  cancelled: "bg-slate-100 text-slate-600"
+  requested: "bg-amber-50 text-amber-800 ring-amber-200",
+  scheduled: "bg-[#EBF3FC] text-[#0F52BA] ring-[#2B7DE9]/30",
+  completed: "bg-green-50 text-green-800 ring-green-200",
+  cancelled: "bg-[#F6F9FC] text-[#4A607A] ring-[#D5E2F0]"
 };
 
 const priorityStyles = {
-  Routine: "text-emerald-700",
-  Urgent: "text-amber-700",
-  Emergency: "text-red-700"
+  Routine: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  Urgent: "bg-amber-50 text-amber-700 ring-amber-200",
+  Emergency: "bg-red-50 text-red-700 ring-red-200"
 };
 
 const timeSlotLabels = {
@@ -31,6 +31,17 @@ const timeSlotLabels = {
   "12:00-14:00": "12:00 PM – 2:00 PM",
   "15:00-17:00": "3:00 PM – 5:00 PM"
 };
+
+function Detail({ label, children }) {
+  return (
+    <div className="rounded-xl border border-[#D5E2F0] bg-white p-3.5">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-[#4A607A]">
+        {label}
+      </dt>
+      <dd className="mt-1 text-sm font-semibold text-[#10243E]">{children}</dd>
+    </div>
+  );
+}
 
 export default function PatientInvestigationsPage() {
   const [requests, setRequests] = useState([]);
@@ -64,152 +75,149 @@ export default function PatientInvestigationsPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-800">
+    <main className="min-h-screen bg-[#F6F9FC] px-4 py-8 text-[#10243E]">
       <div className="mx-auto max-w-5xl">
-        <header className="mb-6">
-          <h1 className="text-2xl font-bold text-slate-900">Investigations</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            View the Fundus Photography tests requested for you by your doctor.
+
+        {/* Page header */}
+      
+
+        <h2 className="mb-4 text-lg font-semibold text-[#0B2E59]">
+          Fundus Test List
+        </h2>
+
+        {loading ? (
+          <p
+            role="status"
+            className="rounded-2xl border border-[#D5E2F0] bg-white py-10 text-center text-sm text-[#4A607A]"
+          >
+            Loading your Fundus tests...
           </p>
-        </header>
+        ) : error ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          >
+            {error}
+          </p>
+        ) : requests.length === 0 ? (
+          <p className="rounded-2xl border border-[#D5E2F0] bg-white p-8 text-center text-sm text-[#4A607A]">
+            No Fundus Photography tests have been requested for you yet.
+          </p>
+        ) : (
+          <div className="space-y-6">
+            {requests.map((request) => {
+              const status = request.status || "requested";
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">Fundus Test List</h2>
-            {!loading && !error && (
-              <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
-                {requests.length} {requests.length === 1 ? "test" : "tests"}
-              </span>
-            )}
-          </div>
+              return (
+                <article
+                  key={request._id}
+                  className="overflow-hidden rounded-2xl border border-[#D5E2F0] bg-white shadow-sm transition hover:shadow-md"
+                >
+                  {/* Card header */}
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D5E2F0] border-l-4 border-l-[#0F52BA] bg-[#EBF3FC] px-5 py-4 sm:px-6">
+                    <div>
+                      <p className="mb-1 font-mono text-xs font-semibold tracking-wide text-[#0F52BA]">
+                        Test ID: {request.testId || "Not assigned"}
+                      </p>
+                      <h3 className="text-lg font-bold text-[#0B2E59]">
+                        {request.investigation || "Fundus Photography"} ·{" "}
+                        {request.eye}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#4A607A]">
+                        {request.photographyType} · {request.indication}
+                      </p>
+                    </div>
 
-          {loading ? (
-            <p role="status" className="py-8 text-center text-sm text-slate-500">
-              Loading your Fundus tests...
-            </p>
-          ) : error ? (
-            <p
-              role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-            >
-              {error}
-            </p>
-          ) : requests.length === 0 ? (
-            <p className="rounded-lg bg-slate-50 p-6 text-center text-sm text-slate-500">
-              No Fundus Photography tests have been requested for you yet.
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {requests.map((request) => {
-                const status = request.status || "requested";
-
-                return (
-                  <article
-                    key={request._id}
-                    className="rounded-xl border border-slate-200 p-4 sm:p-5"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="mb-1 font-mono text-xs font-semibold tracking-wide text-blue-700">
-                          Test ID: {request.testId || "Not assigned"}
-                        </p>
-                        <h3 className="font-semibold text-slate-900">
-                          {request.investigation || "Fundus Photography"} ·{" "}
-                          {request.eye}
-                        </h3>
-                        <p className="mt-1 text-sm text-slate-600">
-                          {request.photographyType} · {request.indication}
-                        </p>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                          statusStyles[status] || "bg-slate-100 text-slate-700"
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${
+                          priorityStyles[request.priority || "Routine"] ||
+                          "bg-[#F6F9FC] text-[#10243E] ring-[#D5E2F0]"
+                        }`}
+                      >
+                        {request.priority || "Routine"}
+                      </span>
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${
+                          statusStyles[status] ||
+                          "bg-[#F6F9FC] text-[#4A607A] ring-[#D5E2F0]"
                         }`}
                       >
                         {status}
                       </span>
                     </div>
+                  </div>
 
-                    <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-                      <div>
-                        <dt className="inline text-slate-500">Doctor: </dt>
-                        <dd className="inline font-medium text-slate-800">
-                          {request.doctorId?.fullName || "Your doctor"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="inline text-slate-500">Priority: </dt>
-                        <dd
-                          className={`inline font-medium ${
-                            priorityStyles[request.priority] || "text-slate-800"
-                          }`}
-                        >
-                          {request.priority || "Routine"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="inline text-slate-500">
-                          Examination date:{" "}
-                        </dt>
-                        <dd className="inline font-medium text-slate-800">
-                          {request.dateCondition === "before" ? "Before " : "On "}
-                          {formatDate(request.preferredExaminationDate)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="inline text-slate-500">Dilation: </dt>
-                        <dd className="inline font-medium text-slate-800">
-                          {request.dilation || "Not recorded"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="inline text-slate-500">
-                          Imaging technician:{" "}
-                        </dt>
-                        <dd className="inline font-medium text-slate-800">
-                          {request.technicianId?.fullName || "Not assigned"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="inline text-slate-500">Scheduled date: </dt>
-                        <dd className="inline font-medium text-slate-800">
-                          {request.scheduledDate
-                            ? formatDate(request.scheduledDate)
-                            : "Not scheduled yet"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="inline text-slate-500">Scheduled time: </dt>
-                        <dd className="inline font-medium text-slate-800">
-                          {request.timeSlot
-                            ? timeSlotLabels[request.timeSlot] || request.timeSlot
-                            : "Not scheduled yet"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="inline text-slate-500">Requested: </dt>
-                        <dd className="inline font-medium text-slate-800">
-                          {formatDate(request.createdAt, true)}
-                        </dd>
-                      </div>
+                  {/* Details */}
+                  <div className="border-b border-[#D5E2F0] bg-[#F6F9FC] px-5 py-5 sm:px-6">
+                    <h4 className="mb-3 text-xs font-bold uppercase tracking-wide text-[#4A607A]">
+                      Test details
+                    </h4>
+                    <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      <Detail label="Doctor">
+                        {request.doctorId?.fullName || "Your doctor"}
+                      </Detail>
+                      <Detail label="Imaging technician">
+                        {request.technicianId?.fullName || "Not assigned"}
+                      </Detail>
+                      <Detail label="Dilation">
+                        {request.dilation || "Not recorded"}
+                      </Detail>
+                      <Detail label="Examination date">
+                        {request.dateCondition === "before" ? "Before " : "On "}
+                        {formatDate(request.preferredExaminationDate)}
+                      </Detail>
+                      <Detail label="Scheduled date">
+                        {request.scheduledDate
+                          ? formatDate(request.scheduledDate)
+                          : "Not scheduled yet"}
+                      </Detail>
+                      <Detail label="Scheduled time">
+                        {request.timeSlot
+                          ? timeSlotLabels[request.timeSlot] || request.timeSlot
+                          : "Not scheduled yet"}
+                      </Detail>
                     </dl>
 
-                    {request.notes && (
-                      <p className="mt-3 whitespace-pre-wrap text-sm text-slate-600">
-                        <span className="font-medium text-slate-700">Notes: </span>
+                    <p className="mt-3 text-xs text-[#4A607A]">
+                      Requested on {formatDate(request.createdAt, true)}
+                    </p>
+                  </div>
+
+                  {/* Notes */}
+                  {request.notes && (
+                    <div className="border-b border-[#D5E2F0] px-5 py-4 sm:px-6">
+                      <h4 className="mb-1 text-xs font-bold uppercase tracking-wide text-[#4A607A]">
+                        Notes
+                      </h4>
+                      <p className="whitespace-pre-wrap text-sm text-[#10243E]">
                         {request.notes}
                       </p>
-                    )}
+                    </div>
+                  )}
+
+                  {/* Attachments */}
+                  <div
+                    className="
+                      px-5 py-4 text-xs sm:px-6
+                      [&_img]:!h-16 [&_img]:!w-16 [&_img]:!max-h-16 [&_img]:!max-w-16
+                      [&_img]:rounded-md [&_img]:border [&_img]:border-[#D5E2F0] [&_img]:object-cover
+                      [&_li]:!text-xs [&_a]:!text-xs [&_p]:!text-xs [&_span]:!text-xs
+                      [&_h3]:!text-xs [&_h4]:!text-xs [&_h5]:!text-xs
+                      [&_button]:!px-2 [&_button]:!py-1 [&_button]:!text-xs
+                      [&_ul]:!gap-2 [&_ul]:!space-y-1.5
+                    "
+                  >
                     <FundusAttachmentList
                       attachments={request.attachments || []}
                       emptyMessage="No documents or images uploaded for this test yet."
                     />
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </main>
   );
